@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aria</title>
+<meta name="description" content="An instrument you play by painting in the air. Hand tracking turns your strokes into music.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sacramento&family=Jost:wght@300;400;500&family=Courier+Prime:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <div class="wrap navrow">
+    <a class="brand" href="#" id="home">ARIA</a>
+    <div class="links">
+      <a href="#perform" id="navPerform">Perform</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#gestures">Gestures</a>
+    </div>
+    <div class="rec" id="recBadge" hidden><span class="dot"></span><span id="recTime">REC 00:00</span></div>
+  </div>
+</nav>
+
+<!-- Start screen -->
+<section id="start" class="wrap">
+  <div class="intro">
+    <h1>Aria</h1>
+    <p class="tw sub">Paint music in the air. No brush, no keys, no strings: just your hands and a camera.</p>
+  </div>
+
+  <div class="startgrid">
+    <div class="frame">
+      <svg viewBox="0 0 560 420" role="img" aria-label="Camera preview with a dotted circle where you raise one open hand.">
+        <rect width="560" height="420" fill="#34332e"/>
+        <circle cx="280" cy="200" r="140" fill="none" stroke="#e0b24a" stroke-width="2" stroke-dasharray="6 10"/>
+        <g fill="none" stroke="#f8f7f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+          <path d="M240 300 C222 270 218 240 222 210 L214 150 C212 136 230 132 234 146 L244 196"/>
+          <path d="M244 196 L246 116 C246 100 266 100 266 116 L268 190"/>
+          <path d="M268 190 L272 104 C272 88 292 88 292 104 L292 190"/>
+          <path d="M292 190 L298 120 C300 104 318 106 316 122 L312 200"/>
+          <path d="M312 200 L330 178 C340 166 356 176 348 190 L320 250 C310 280 300 296 296 300"/>
+          <path d="M240 300 L296 300"/>
+        </g>
+        <g fill="#e0b24a"><circle cx="224" cy="142" r="5"/><circle cx="256" cy="108" r="5"/><circle cx="282" cy="96" r="5"/><circle cx="307" cy="113" r="5"/><circle cx="342" cy="180" r="5"/></g>
+        <text x="280" y="388" text-anchor="middle" font-family="Courier Prime, monospace" font-size="16" letter-spacing="2" fill="#f8f7f0">RAISE ONE HAND INSIDE THE CIRCLE</text>
+      </svg>
+    </div>
+
+    <div class="steps">
+      <ol>
+        <li><span class="num">1</span><span><b>Allow the camera.</b> Your video is processed in this browser and never uploaded.</span></li>
+        <li><span class="num">2</span><span><b>Raise your hand.</b> Dots appear on your joints once it is found.</span></li>
+        <li><span class="num">3</span><span><b>Point and paint.</b> Move higher for higher notes, faster for louder ones.</span></li>
+      </ol>
+
+      <div>
+        <h3 class="label">How will you play?</h3>
+        <div class="modes" id="modes" role="group" aria-label="Playing position">
+          <button class="mode" data-mode="standing" aria-pressed="true"><span>STANDING</span><small>Full arm movement</small></button>
+          <button class="mode" data-mode="seated" aria-pressed="false"><span>SEATED</span><small>Smaller reach, same range</small></button>
+          <button class="mode" data-mode="one" aria-pressed="false"><span>ONE HAND</span><small>All controls by one hand</small></button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn solid big" id="startBtn">Start performing</button>
+        <button class="linkbtn" id="mouseBtn">Use mouse or touch instead</button>
+      </div>
+      <p class="msg" id="startMsg" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- Perform screen -->
+<section id="perform" class="wrap" hidden>
+  <div class="perfhead">
+    <h1>Paint the Air</h1>
+    <p class="tw sub">Point your finger and draw. Every stroke becomes a melody: height sets the pitch, speed sets the volume, colour picks the instrument.</p>
+  </div>
+
+  <div class="perfgrid">
+    <div class="stagecol">
+      <div class="frame stage">
+        <canvas id="view" width="1280" height="720" tabindex="0" aria-label="Your camera view with painted strokes. Point one finger to paint and play notes. With a mouse, press and drag."></canvas>
+        <div class="chip tl" id="status" role="status" aria-live="polite"><span class="dot"></span><span id="statusText">STARTING</span></div>
+        <div class="chip tr" id="hint">POINT TO PAINT</div>
+      </div>
+
+      <div class="under">
+        <div class="notescol">
+          <div class="label">Notes played</div>
+          <div class="notes" id="notes" aria-hidden="true"></div>
+        </div>
+        <div class="btnrow">
+          <button class="btn" id="undoBtn" title="Shortcut: Z">Undo</button>
+          <button class="btn" id="clearBtn" title="Shortcut: C">Clear</button>
+          <button class="btn" id="recBtn" aria-pressed="false" title="Shortcut: R">Record</button>
+          <button class="btn solid" id="saveBtn" title="Shortcut: S">Save to gallery</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side" aria-label="Instrument and settings">
+      <div class="card">
+        <div class="label">Now playing</div>
+        <div class="np"><span class="instr" id="instr">Flute</span><span class="note" id="noteName">–</span></div>
+        <div class="meters label">
+          <div>Height → pitch<div class="meter"><i id="mH"></i></div></div>
+          <div>Speed → volume<div class="meter"><i id="mS"></i></div></div>
+          <div>Left ↔ right → stereo<div class="meter"><i id="mP"></i></div></div>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="label rule">Colour = instrument</h3>
+        <div class="inks" id="inks" role="group" aria-label="Colour and instrument"></div>
+      </div>
+
+      <div id="gestures">
+        <h3 class="label rule">Gestures</h3>
+        <dl class="gest">
+          <div><dt>Point one finger</dt><dd>Paint and play</dd></div>
+          <div><dt>Open palm</dt><dd>Lift the brush</dd></div>
+          <div><dt>Closed fist</dt><dd>Hold a chord</dd></div>
+          <div><dt>Pinch thumb and finger</dt><dd>Next colour</dd></div>
+          <div><dt>Swipe open palm left</dt><dd>Undo a stroke</dd></div>
+          <div><dt>Second hand</dt><dd>Add a harmony</dd></div>
+        </dl>
+        <p class="tw keys">Keys: 1–4 colour · Z undo · C clear · H chord · R record · S save</p>
+      </div>
+
+      <div>
+        <h3 class="label rule">Access</h3>
+        <label class="check"><input type="checkbox" id="optSeated"> Seated mode: smaller reach</label>
+        <label class="check"><input type="checkbox" id="optLarge"> Large gesture zones: fewer, bigger notes</label>
+        <label class="check"><input type="checkbox" id="optCues" checked> Sound cues for hand position</label>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- Gallery -->
+<section id="gallery" class="wrap" hidden>
+  <div class="ghead"><span>Your</span><h2>Gallery</h2></div>
+  <p class="tw empty" id="galleryEmpty">Saved paintings appear here, with their melodies. They are kept in this browser only.</p>
+  <div class="gal" id="galleryList"></div>
+</section>
+
+<footer class="tw"><div class="wrap"><span>Aria</span><span>InnovArt 2027</span></div></footer>
+
+<video id="video" playsinline muted hidden></video>
+<script type="module" src="app.js"></script>
+</body>
+</html>
